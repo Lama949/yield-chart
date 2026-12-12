@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-size:14px}[hidden]{display:none!important}</style></head><body>
-<title>30-year government bond yields</title>
-<meta name="claude:search" content="Interactive line chart of 30-year government bond yields for ten countries. Rebase all lines to a common start 1, 3, 6, 12 or 24 months ago, see basis-point changes or an index, and import or type in your own data.">
+<title>10-year government bond yields</title>
+<meta name="claude:search" content="Interactive line chart of 10-year government bond yields for ten countries. Rebase all lines to a common start 1, 3, 6, 12 or 24 months ago, see basis-point changes or an index, and import or type in your own data.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: controls in one row, chart with end labels, ranked table, data tools below */
@@ -51,7 +51,7 @@ details>summary{cursor:pointer;font-weight:600}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <div class="wrap">
-<h1>30-year government bond yields</h1>
+<h1>10-year government bond yields</h1>
 <p class="sub" id="asof"></p>
 <div class="controls">
  <div class="ctl"><span>Start date (base)</span><div class="seg" id="period"></div></div>
@@ -63,7 +63,7 @@ details>summary{cursor:pointer;font-weight:600}
  <div class="row" style="margin-top:0"><button class="btn" id="all">Show all</button><button class="btn" id="none">Hide all</button></div>
  <div id="chart"><div id="tip" hidden></div></div>
  <p class="note" id="explain"></p>
- <p class="note">The US, Germany, Canada and Japan update daily from official sources. The other countries have only a few built-in dates, so their lines are straight connections. Hollow dots and dashed lines are my estimates. Import daily data below for the full shape.</p>
+ <p class="note">France, Italy and Spain are monthly averages, plotted mid-month. The other countries are daily values.</p>
 </div>
 <div class="card"><h2 id="ranktitle">Change since start date</h2><div class="scroll"><table id="rank"></table></div></div>
 <div class="card">
@@ -82,26 +82,11 @@ details>summary{cursor:pointer;font-weight:600}
  <textarea id="out" hidden aria-label="Exported CSV"></textarea>
 </div>
 <div class="card"><h2>Where the numbers come from</h2>
- <p class="note">Daily updates: US Treasury, Deutsche Bundesbank, Bank of Canada (long-term benchmark bond) and Japan’s Ministry of Finance. The notes below cover the built-in numbers.</p>
- <p class="note">Latest, 1, 6 and 12 months: World Government Bonds country pages dated 6 to 11 December 2026, using the yield and its published change, for the US, UK, France, Germany, Japan, Spain, Canada and Australia. Italy latest, 1 and 12 months: Trading Economics. Switzerland latest: the DoubleLine chart dated 4 December 2026.</p>
- <p class="note">3 months, reported close to the date: US (Euronews), UK and Germany (Investing.com), France and Japan (ICAEW). Everything else, including all 2-year values, is an estimate. Sources use different dates by a few days, so check important figures against your own data provider.</p>
+ <p class="note">US Treasury, Deutsche Bundesbank, Bank of Canada, Japan’s Ministry of Finance, Bank of England (par yield), Reserve Bank of Australia (published weekly), Swiss National Bank (spot rate) and the European Central Bank (France, Italy, Spain).</p>
 </div>
 </div>
 <script>
 const C=[["uk","United Kingdom"],["au","Australia"],["us","United States"],["fr","France"],["it","Italy"],["es","Spain"],["ca","Canada"],["jp","Japan"],["de","Germany"],["ch","Switzerland"]];
-const D=["2024-12-04","2025-12-04","2026-06-04","2026-09-04","2026-11-04","2026-12-04"];
-/* per date: value, trailing e = estimate */
-const RAW={
-uk:"4.85e 5.213 5.640 5.87 5.661 5.555",
-au:"4.75e 5.232 5.409 5.45e 5.452 5.388",
-us:"4.35e 4.795 4.999 5.38 5.266 5.378",
-fr:"3.55e 4.439 4.584 4.98 5.314 5.096",
-it:"4.00e 4.390 4.70e 4.80e 4.942 4.840",
-es:"3.55e 4.123 4.247 4.50e 4.347 4.305",
-ca:"3.10e 3.853 3.811 4.10e 4.040 4.025",
-jp:"2.30e 3.394 3.858 4.18 3.962 3.894",
-de:"2.40e 3.467 3.547 3.84 3.668 3.580",
-ch:"0.45e 0.45e 0.58e 0.60e 0.65e 0.67"};
 const PERIODS=[["1M",1],["3M",3],["6M",6],["12M",12],["2Y",24],["All",0]];
 const MODES=[["level","Yield %"],["same","Same start"],["bp","Change (bp)"],["idx","Index 100"]];
 const $=id=>document.getElementById(id);
@@ -110,15 +95,14 @@ const iso=t=>new Date(t).toISOString().slice(0,10);
 const fmtD=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 let feed={series:{},checked:{}};
 let user={}, db=null, localOnly=false;
-try{localOnly=!!localStorage.getItem("y30local")}catch(e){}
+try{localOnly=!!localStorage.getItem("y10local")}catch(e){}
 let st={period:12,mode:"same",rate:5,off:{}};
-try{Object.assign(st,JSON.parse(localStorage.getItem("y30ui")||"{}"))}catch(e){}
-const saveUI=()=>{try{localStorage.setItem("y30ui",JSON.stringify(st))}catch(e){}};
+try{Object.assign(st,JSON.parse(localStorage.getItem("y10ui")||"{}"))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem("y10ui",JSON.stringify(st))}catch(e){}};
 
 function series(k){
   const u=user[k]||{}, dates=Object.keys(u).sort(), m=new Map();
-  RAW[k].split(" ").forEach((v,i)=>m.set(D[i],{v:parseFloat(v),e:v.endsWith("e")}));
-  const f=feed.series[k]||{}, fd=Object.keys(f).sort();
+    const f=feed.series[k]||{}, fd=Object.keys(f).sort();
   if(fd.length){for(const d of [...m.keys()]) if(d>=fd[0]&&d<=fd[fd.length-1]) m.delete(d);fd.forEach(d=>m.set(d,{v:f[d],e:false}));}
   /* an imported daily run replaces built-in points inside its range */
   if(dates.length>20){const a=dates[0],b=dates[dates.length-1];for(const d of [...m.keys()]) if(d>=a&&d<=b) m.delete(d);}
@@ -133,7 +117,7 @@ function at(pts,t){ /* last point on or before t, else first shortly after */
   return pts.find(q=>q.t>t&&q.t-t<=15*DAY)||null;
 }
 function model(){
-  const all=C.map(([k,n])=>({k,n,pts:series(k)}));
+  const all=C.map(([k,n])=>({k,n,pts:series(k)})).filter(s=>s.pts.length);
   const end=Math.max(...all.map(s=>s.pts[s.pts.length-1].t));
   let start=st.period?back(end,st.period):Math.min(...all.map(s=>s.pts[0].t));
   const mode=(!st.period&&st.mode!=="level")?"level":st.mode;
@@ -151,10 +135,11 @@ function ticks(lo,hi,n){const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),s=
 
 let hi=null;
 function draw(){
+  if(!C.some(([k])=>series(k).length))return null;
   const M=model(), box=$("chart"), W=Math.max(300,box.clientWidth), wide=W>640, H=wide?500:360;
   const P={l:46,r:wide?172:12,t:10,b:28};
   box.querySelector("svg")?.remove();
-  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Line chart of 30-year yields. Values are also in the table below."});
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Line chart of 10-year yields. Values are also in the table below."});
   box.prepend(svg);
   const vis=M.all.filter(s=>!st.off[s.k]&&s.win.length);
   if(!vis.length){el("text",{x:W/2,y:H/2,"text-anchor":"middle"},svg,"Select a country above to draw it");box.onpointermove=null;return M;}
@@ -197,7 +182,7 @@ function draw(){
     const r=box.getBoundingClientRect(),px=ev.clientX-r.left,t=x0+(px-P.l)/(W-P.l-P.r)*(x1-x0);
     const n=times.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);
     cross.setAttribute("x1",X(n));cross.setAttribute("x2",X(n));cross.setAttribute("visibility","visible");
-    const rows=vis.map(s=>({s,p:s.win.reduce((a,b)=>Math.abs(b.t-n)<Math.abs(a.t-n)?b:a)})).filter(o=>Math.abs(o.p.t-n)<=7*DAY).sort((a,b)=>b.s.f(b.p.v)-a.s.f(a.p.v));
+    const rows=vis.map(s=>({s,p:s.win.reduce((a,b)=>Math.abs(b.t-n)<Math.abs(a.t-n)?b:a)})).filter(o=>Math.abs(o.p.t-n)<=16*DAY).sort((a,b)=>b.s.f(b.p.v)-a.s.f(a.p.v));
     tip.replaceChildren();const h=document.createElement("strong");h.textContent=fmtD(n);tip.append(h);
     for(const {s,p} of rows){const d=document.createElement("div"),i=document.createElement("i"),sp=document.createElement("span"),b=document.createElement("b");
       i.style.setProperty("--c",`var(--${s.k})`);sp.textContent=s.n;
@@ -214,6 +199,7 @@ function name(s){const f=document.createElement("span"),i=document.createElement
 function seg(id,opts,cur,pick){$(id).replaceChildren(...opts.map(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",v===cur);b.onclick=()=>pick(v);return b;}));}
 
 function render(keepEdit){
+  if(!C.some(([k])=>series(k).length)){$("asof").textContent="No 10-year data yet. Run the Update yields workflow, then refresh.";return;}
   seg("period",PERIODS.map(([l,m])=>[m,m?l+" ago":l]),st.period,v=>{st.period=v;saveUI();render(true)});
   const shownMode=st.period?st.mode:"level";
   seg("mode",st.period?MODES:MODES.slice(0,1),shownMode,v=>{st.mode=v;saveUI();render(true)});
@@ -237,11 +223,11 @@ function render(keepEdit){
 let extra=[];
 function feedNote(){
   const auto=C.filter(([k])=>feed.series[k]).map(([k,n])=>`${n} ${fmtD(T(Object.keys(feed.series[k]).sort().pop()))}`);
-  return auto.length?`Updated automatically: ${auto.join(", ")}. Others are manual. `:"No automatic data loaded yet. ";
+  return auto.length?`Updated automatically: ${auto.join(", ")}. `:"No automatic data loaded yet. ";
 }
 function editTable(M){
-  const added=Object.values(user).filter(u=>Object.keys(u).length<=20).flatMap(u=>Object.keys(u)).filter(d=>!D.includes(d));
-  const cols=[...new Set([...D,...added,...extra])].sort();
+  const added=Object.values(user).filter(u=>Object.keys(u).length<=20).flatMap(u=>Object.keys(u)).filter(Boolean);
+  const cols=[...new Set([...M.all.flatMap(s=>s.pts.slice(-5).map(p=>p.d)).sort().slice(-5),...added,...extra])].sort();
   $("edit").replaceChildren(tr(["Country",...cols.map(d=>fmtD(T(d)))],"th"),...M.all.map(s=>tr([name(s),...cols.map(d=>{
     const i=document.createElement("input"),p=user[s.k]?.[d]!=null?s.pts.find(q=>q.d===d):at(s.pts,T(d));
     const near=p&&Math.abs(p.t-T(d))<=3*DAY?p:null;
@@ -258,14 +244,14 @@ const say=t=>$("msg").textContent=t;
 /* storage */
 const pack=u=>Object.keys(u).sort().map(d=>d+":"+u[d]).join(";");
 const unpack=s=>{const o={};String(s||"").split(";").forEach(p=>{const [d,v]=p.split(":");if(/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(+v))o[d]=+v});return o;};
-function local(){try{localStorage.setItem("y30data",JSON.stringify(user))}catch(e){return false}return true;}
+function local(){try{localStorage.setItem("y10data",JSON.stringify(user))}catch(e){return false}return true;}
 async function persist(keys){
   const ok=local();
   if(db){try{for(const k of keys){const u=user[k]||{};if(Object.keys(u).length)await db.doc("series/"+k).set({points:pack(u)});else await db.doc("series/"+k).delete();}say("Saved.");}
-    catch(e){localOnly=true;try{localStorage.setItem("y30local","1")}catch(x){}say(ok?"Saved in this browser only. The shared store did not accept the change.":"Could not save. Export a CSV to keep your data.");}}
+    catch(e){localOnly=true;try{localStorage.setItem("y10local","1")}catch(x){}say(ok?"Saved in this browser only. The shared store did not accept the change.":"Could not save. Export a CSV to keep your data.");}}
   else say(ok?"Saved in this browser.":"This browser is blocking storage. Export a CSV to keep your data.");
 }
-try{user=JSON.parse(localStorage.getItem("y30data")||"{}")}catch(e){}
+try{user=JSON.parse(localStorage.getItem("y10data")||"{}")}catch(e){}
 
 /* import */
 const MON="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
@@ -301,7 +287,7 @@ function importText(text){
   for(const [k,i] of map){const u={...(user[k]||{})};let n=0;
     for(const r of body){const d=parseDate(r[di]||"",dayFirst);let s=(r[i]||"").trim().replace("%","");if(sep===";")s=s.replace(",",".");
       if(!d||s===""||!isFinite(+s)||+s<-5||+s>30)continue;u[d]=+s;n++;}
-    if(n){if(pack(u).length>250000){say("That history is too long to store. Trim it to the last 30 years or use weekly data.");return;}user[k]=u;touched.push(k);count+=n;}}
+    if(n){if(pack(u).length>250000){say("That history is too long to store. Trim it to the last 10 years or use weekly data.");return;}user[k]=u;touched.push(k);count+=n;}}
   if(!count){say("No rows could be read. Check the date and value columns.");return;}
   render();persist(touched).then(()=>{$("msg").textContent=`Imported ${count} values for ${touched.length} ${touched.length===1?"country":"countries"}. `+$("msg").textContent});
 }
@@ -321,7 +307,7 @@ $("none").onclick=()=>{C.forEach(([k])=>st.off[k]=true);saveUI();render(true)};
 $("adddate").onclick=()=>{const d=$("newdate").value;if(!d){say("Pick a date first.");return;}extra.push(d);render();$("v_uk_"+d)?.focus();};
 let dl=null;
 $("export").onclick=async()=>{const data=csv();
-  if(dl){try{await dl.save({filename:"30-year-yields.csv",data});return}catch(e){if(e?.code==="declined")return}}
+  if(dl){try{await dl.save({filename:"10-year-yields.csv",data});return}catch(e){if(e?.code==="declined")return}}
   const o=$("out");o.hidden=false;o.value=data;o.select();
   try{await navigator.clipboard.writeText(data);say("CSV copied. Paste it into a text file or spreadsheet.")}catch(e){say("Copy the CSV text below.")}};
 let arm=0;
@@ -331,7 +317,7 @@ $("reset").onclick=e=>{const b=e.target;
 
 let lw=0;new ResizeObserver(()=>{const w=$("chart").clientWidth;if(w!==lw){lw=w;draw()}}).observe($("chart"));
 render();
-fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{feed=j;render(true)}).catch(()=>{});
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j.tenor!==10)return;feed=j;render(true)}).catch(()=>{});
 (async()=>{
   if(!window.claude?.use)return;
   dl=await window.claude.use("downloads");
