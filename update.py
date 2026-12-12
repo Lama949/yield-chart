@@ -3,6 +3,8 @@ import csv, io, json, datetime as dt, urllib.request
 
 START = (dt.date.today() - dt.timedelta(days=800)).isoformat()
 
+T = 10  # maturity in years being fetched
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (yield-chart updater)"})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -23,12 +25,12 @@ def us():
                f"&field_tdr_date_value={y}&page&_format=csv")
         for r in csv.DictReader(io.StringIO(get(url))):
             d = dt.datetime.strptime(r["Date"], "%m/%d/%Y").date().isoformat()
-            out[d] = num(r.get("10 Yr") or "")
+            out[d] = num(r.get(f"{T} Yr") or "")
     return out
 
 def de():
     text = get("https://api.statistiken.bundesbank.de/rest/data/BBSSY/"
-               "D.REN.EUR.A630.000000WT1010.A?format=csv&lang=en")
+               f"D.REN.EUR.{'A630.000000WT1010' if T == 10 else 'A610.000000WT0202'}.A?format=csv&lang=en")
     out = {}
     for line in text.splitlines():
         p = line.split(";" if ";" in line else ",")
@@ -38,8 +40,8 @@ def de():
 
 def ca():
     j = json.loads(get("https://www.bankofcanada.ca/valet/observations/"
-                       f"BD.CDN.10YR.DQ.YLD/json?start_date={START}"))
-    return {o["d"]: num(o.get("BD.CDN.10YR.DQ.YLD", {}).get("v", "")) for o in j["observations"]}
+                       f"BD.CDN.{T}YR.DQ.YLD/json?start_date={START}"))
+    return {o["d"]: num(o.get(f"BD.CDN.{T}YR.DQ.YLD", {}).get("v", "")) for o in j["observations"]}
 
 def jp():
     base = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/"
@@ -48,7 +50,7 @@ def jp():
         col = None
         for r in csv.reader(io.StringIO(get(base + path))):
             if r and r[0] == "Date":
-                col = r.index("10Y")
+                col = r.index(f"{T}Y")
             elif col and len(r) > col and r[0].count("/") == 2:
                 y, m, d = map(int, r[0].split("/"))
                 out[dt.date(y, m, d).isoformat()] = num(r[col])
@@ -70,16 +72,16 @@ def au():
     out, col = {}, None
     for r in csv.reader(io.StringIO(get("https://www.rba.gov.au/statistics/tables/csv/f2-data.csv"))):
         if r and r[0] == "Series ID":
-            col = r.index("FCMYGBAG10D")
+            col = r.index(f"FCMYGBAG{T}D")
         elif col and len(r) > col and day(r[0]):
             out[day(r[0])] = num(r[col])
     return out
 
 def ch():
-    text = get("https://data.snb.ch/api/cube/rendeiduebd/data/csv/en?dimSel=D0(CHF),D1(10J)&fromDate=" + START)
+    text = get(f"https://data.snb.ch/api/cube/rendeiduebd/data/csv/en?dimSel=D0(CHF),D1({T}J)&fromDate=" + START)
     out = {}
     for r in csv.reader(io.StringIO(text), delimiter=";"):
-        if len(r) >= 4 and r[1:3] == ["CHF", "10J"]:
+        if len(r) >= 4 and r[1:3] == ["CHF", f"{T}J"]:
             out[r[0]] = num(r[3])
     return out
 
@@ -97,19 +99,23 @@ def main():
             raise FileNotFoundError
     except FileNotFoundError:
         data = {"tenor": 10, "series": {}, "checked": {}}
+    global T
+    ten = {"us": us, "de": de, "ca": ca, "jp": jp, "uk": uk, "au": au, "ch": ch,
+           "fr": lambda: ecb("FR"), "it": lambda: ecb("IT"), "es": lambda: ecb("ES")}
+    two = {k: ten[k] for k in ("us", "de", "ca", "jp", "au", "ch")}
+    data.setdefault("series2", {})
     failed = []
-    for key, fn in {"us": us, "de": de, "ca": ca, "jp": jp, "uk": uk, "au": au, "ch": ch,
-            "fr": lambda: ecb("FR"), "it": lambda: ecb("IT"), "es": lambda: ecb("ES")}.items():
-        try:
-            points = {d: v for d, v in fn().items() if d >= START and v is not None}
-            if not points:
-                raise ValueError("no values found")
-            data["series"][key] = dict(sorted(points.items()))
-            data["checked"][key] = dt.date.today().isoformat()
-            print(key, len(points), "values, latest", max(points))
-        except Exception as e:  # keep the old data for this country
-            failed.append(key)
-            print(key, "FAILED:", e)
+    for T, name, sources in ((10, "series", ten), (2, "series2", two)):
+        for key, fn in sources.items():
+            try:
+                points = {d: v for d, v in fn().items() if d >= START and v is not None}
+                if not points:
+                    raise ValueError("no values found")
+                data[name][key] = dict(sorted(points.items()))
+                print(f"{T}y", key, len(points), "values, latest", max(points))
+            except Exception as e:  # keep the old data for this country
+                failed.append(f"{key} {T}y")
+                print(f"{T}y", key, "FAILED:", e)
     with open("data.json", "w") as f:
         json.dump(data, f, separators=(",", ":"))
     if failed:

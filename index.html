@@ -331,4 +331,45 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).th
   },()=>{});
 })();
 </script>
+<section id="more" style="max-width:1000px;margin:24px auto;padding:0 16px"></section>
+<script>
+(()=>{
+const N={us:["United States","#2f6fdb"],de:["Germany","#d9822b"],ca:["Canada","#c4453c"],jp:["Japan","#8a5cc2"],au:["Australia","#2a9d6f"],ch:["Switzerland","#b0458f"]};
+const box=document.getElementById("more"),off=new Set();let j=null,months=12;
+const days=d=>Date.parse(d)/864e5;
+function chart(title,set,unit){
+  const keys=Object.keys(N).filter(k=>set[k]&&!off.has(k));
+  const all=keys.flatMap(k=>Object.entries(set[k]));
+  if(!all.length)return `<h2>${title}</h2><p>No data to show.</p>`;
+  const x1=Math.max(...all.map(p=>days(p[0]))),x0=x1-months*30.44;
+  const vis=all.filter(p=>days(p[0])>=x0).map(p=>p[1]);
+  const lo=Math.min(...vis,unit?0:Infinity)-.1,hi=Math.max(...vis)+.1;
+  const X=d=>45+(days(d)-x0)/(x1-x0)*745,Y=v=>10+(hi-v)/(hi-lo)*270;
+  let g="";
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="45" x2="790" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="40" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`;}
+  if(unit)g+=`<line x1="45" x2="790" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--zero)" stroke-width="2"/>`;
+  for(const [x,a] of [[x0,"start"],[x1,"end"]])g+=`<text x="${a=="start"?45:790}" y="300" text-anchor="${a}">${new Date(x*864e5).toISOString().slice(0,10)}</text>`;
+  let last="";
+  for(const k of keys){
+    const p=Object.entries(set[k]).filter(q=>days(q[0])>=x0).sort();
+    if(!p.length)continue;
+    g+=`<polyline fill="none" stroke="${N[k][1]}" stroke-width="1.8" points="${p.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")}"><title>${N[k][0]}</title></polyline>`;
+    const e=p[p.length-1];last+=`<li><b style="color:${N[k][1]}">●</b> ${N[k][0]}: ${e[1].toFixed(2)}${unit?" points":"%"} (${e[0]})</li>`;
+  }
+  return `<h2>${title}</h2><svg viewBox="0 0 800 310" style="width:100%;font-size:12px;fill:var(--mute)">${g}</svg><ul style="list-style:none;padding:0">${last}</ul>`;
+}
+function draw(){
+  const two=j.series2||{},spread={};
+  for(const k in two){const ten=j.series[k]||{};spread[k]={};
+    for(const d in two[k])if(d in ten)spread[k][d]=Math.round((ten[d]-two[k][d])*1000)/1000;}
+  const btn=(attr,label,on)=>`<button ${attr} aria-pressed="${on}" style="margin:0 6px 6px 0;opacity:${on?1:.45}">${label}</button>`;
+  box.innerHTML=[3,12,24].map(m=>btn(`data-m="${m}"`,m+" months",m==months)).join("")+"<br>"+
+    Object.keys(N).map(k=>btn(`data-k="${k}"`,N[k][0],!off.has(k))).join("")+
+    chart("2-year yields (%)",two,false)+chart("10-year minus 2-year (percentage points)",spread,true)+
+    "<p>Below zero means the 2-year yield is higher than the 10-year. The UK, France, Italy and Spain have no 2-year feed here.</p>";
+}
+box.onclick=e=>{const d=e.target.dataset;if(d.m)months=+d.m;else if(d.k)off.has(d.k)?off.delete(d.k):off.add(d.k);else return;draw();};
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(x=>{if(x.tenor===10){j=x;draw();}}).catch(()=>{box.textContent="2-year data not loaded yet.";});
+})();
+</script>
 </body></html>
