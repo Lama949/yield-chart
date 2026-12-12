@@ -1,0 +1,348 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-size:14px}[hidden]{display:none!important}</style></head><body>
+<title>30-year government bond yields</title>
+<meta name="claude:search" content="Interactive line chart of 30-year government bond yields for ten countries. Rebase all lines to a common start 1, 3, 6, 12 or 24 months ago, see basis-point changes or an index, and import or type in your own data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: controls in one row, chart with end labels, ranked table, data tools below */
+:root{--bg:#f7f8fa;--panel:#fff;--fg:#141a24;--mute:#5a6475;--line:#dde1e8;--zero:#8b93a3;--accent:#17457a;--onaccent:#fff;
+--uk:#e8892f;--au:#1583c9;--us:#111111;--fr:#0b3d66;--it:#66676b;--es:#c9a400;--ca:#1f9d57;--jp:#d5213f;--de:#a89c7a;--ch:#7a0f8a;
+--body:"IBM Plex Sans",system-ui,sans-serif;--num:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--panel:#171d27;--fg:#e8ebf1;--mute:#9aa4b6;--line:#2b3342;--zero:#7d879a;--accent:#8ab8ee;--onaccent:#0d131c;
+--uk:#f5a14f;--au:#3fb0f0;--us:#ffffff;--fr:#6f8fe8;--it:#a3a5ab;--es:#f2d43c;--ca:#3ccf80;--jp:#ff5b74;--de:#d3c6a0;--ch:#c862dc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--panel:#171d27;--fg:#e8ebf1;--mute:#9aa4b6;--line:#2b3342;--zero:#7d879a;--accent:#8ab8ee;--onaccent:#0d131c;
+--uk:#f5a14f;--au:#3fb0f0;--us:#ffffff;--fr:#6f8fe8;--it:#a3a5ab;--es:#f2d43c;--ca:#3ccf80;--jp:#ff5b74;--de:#d3c6a0;--ch:#c862dc;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.6rem;margin:0 0 4px;text-wrap:balance}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:0;max-width:70ch}.sub{color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;margin:18px 0 12px}
+.ctl{display:flex;flex-direction:column;gap:4px}.ctl>span{font-size:.75rem;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:none;padding:3px 10px;cursor:pointer;font-size:.85rem}
+.chip i{width:12px;height:4px;border-radius:2px;background:var(--c)}
+.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+#chart{position:relative;width:100%}svg{display:block;width:100%}
+svg text{fill:var(--mute);font-family:var(--num);font-size:11px}
+svg .end{fill:var(--fg);font-size:11.5px}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.8rem;box-shadow:0 4px 16px #0003;white-space:nowrap;z-index:2}
+#tip div{display:flex;gap:8px;align-items:center}#tip b{margin-left:auto;font-family:var(--num);padding-left:12px;font-weight:600}
+#tip i,td i{display:inline-block;width:10px;height:4px;border-radius:2px;background:var(--c);flex:none}
+.note{font-size:.82rem;color:var(--mute);margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute);font-size:.78rem}
+td{font-family:var(--num);font-variant-numeric:tabular-nums}td:first-child{font-family:var(--body)}td i{margin-right:8px;vertical-align:middle}
+td input{width:5.4em;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font-family:var(--num)}
+td input.est{border-style:dashed;color:var(--mute);font-style:italic}
+td input.usr{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;box-sizing:border-box;min-height:90px;font-family:var(--num);font-size:.8rem}
+details>summary{cursor:pointer;font-weight:600}
+#msg{font-weight:600}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<div class="wrap">
+<h1>30-year government bond yields</h1>
+<p class="sub" id="asof"></p>
+<div class="controls">
+ <div class="ctl"><span>Start date (base)</span><div class="seg" id="period"></div></div>
+ <div class="ctl"><span>Show as</span><div class="seg" id="mode"></div></div>
+ <div class="ctl" id="atctl"><span>Common starting rate (%)</span><input type="number" id="baserate" step="0.25" value="5" style="width:7em;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px"></div>
+</div>
+<div class="card">
+ <div class="legend" id="legend"></div>
+ <div class="row" style="margin-top:0"><button class="btn" id="all">Show all</button><button class="btn" id="none">Hide all</button></div>
+ <div id="chart"><div id="tip" hidden></div></div>
+ <p class="note" id="explain"></p>
+ <p class="note">The US, Germany, Canada and Japan update daily from official sources. The other countries have only a few built-in dates, so their lines are straight connections. Hollow dots and dashed lines are my estimates. Import daily data below for the full shape.</p>
+</div>
+<div class="card"><h2 id="ranktitle">Change since start date</h2><div class="scroll"><table id="rank"></table></div></div>
+<div class="card">
+ <h2>Update or correct the data</h2>
+ <p class="sub">Type over any value. A dashed box is an estimate. Your changes are saved and marked with a solid coloured border.</p>
+ <div class="scroll"><table id="edit"></table></div>
+ <div class="row"><label for="newdate">Add values for a new date</label><input type="date" id="newdate"><button class="btn" id="adddate">Add column</button></div>
+ <details><summary>Import daily history from a CSV file</summary>
+  <p class="note">One country: choose it, then load a file with Date and Price (or Close) columns, such as a historical-data download from investing.com. Several countries: use a header like <code>Date,United States,Germany,Japan</code> and leave the choice on "Columns named in file". Dates as YYYY-MM-DD, MM/DD/YYYY, DD.MM.YYYY or Dec 4, 2026.</p>
+  <div class="row"><select id="which" aria-label="Country for import"></select><input type="file" id="file" accept=".csv,.txt,.tsv" aria-label="CSV file"></div>
+  <textarea id="paste" placeholder="or paste CSV text here" aria-label="CSV text"></textarea>
+  <div class="row"><button class="btn" id="load">Import pasted text</button></div>
+ </details>
+ <div class="row"><button class="btn" id="export">Export all data as CSV</button><button class="btn" id="reset">Remove my changes</button></div>
+ <p id="msg" role="status"></p>
+ <textarea id="out" hidden aria-label="Exported CSV"></textarea>
+</div>
+<div class="card"><h2>Where the numbers come from</h2>
+ <p class="note">Daily updates: US Treasury, Deutsche Bundesbank, Bank of Canada (long-term benchmark bond) and Japan’s Ministry of Finance. The notes below cover the built-in numbers.</p>
+ <p class="note">Latest, 1, 6 and 12 months: World Government Bonds country pages dated 6 to 11 December 2026, using the yield and its published change, for the US, UK, France, Germany, Japan, Spain, Canada and Australia. Italy latest, 1 and 12 months: Trading Economics. Switzerland latest: the DoubleLine chart dated 4 December 2026.</p>
+ <p class="note">3 months, reported close to the date: US (Euronews), UK and Germany (Investing.com), France and Japan (ICAEW). Everything else, including all 2-year values, is an estimate. Sources use different dates by a few days, so check important figures against your own data provider.</p>
+</div>
+</div>
+<script>
+const C=[["uk","United Kingdom"],["au","Australia"],["us","United States"],["fr","France"],["it","Italy"],["es","Spain"],["ca","Canada"],["jp","Japan"],["de","Germany"],["ch","Switzerland"]];
+const D=["2024-12-04","2025-12-04","2026-06-04","2026-09-04","2026-11-04","2026-12-04"];
+/* per date: value, trailing e = estimate */
+const RAW={
+uk:"4.85e 5.213 5.640 5.87 5.661 5.555",
+au:"4.75e 5.232 5.409 5.45e 5.452 5.388",
+us:"4.35e 4.795 4.999 5.38 5.266 5.378",
+fr:"3.55e 4.439 4.584 4.98 5.314 5.096",
+it:"4.00e 4.390 4.70e 4.80e 4.942 4.840",
+es:"3.55e 4.123 4.247 4.50e 4.347 4.305",
+ca:"3.10e 3.853 3.811 4.10e 4.040 4.025",
+jp:"2.30e 3.394 3.858 4.18 3.962 3.894",
+de:"2.40e 3.467 3.547 3.84 3.668 3.580",
+ch:"0.45e 0.45e 0.58e 0.60e 0.65e 0.67"};
+const PERIODS=[["1M",1],["3M",3],["6M",6],["12M",12],["2Y",24],["All",0]];
+const MODES=[["level","Yield %"],["same","Same start"],["bp","Change (bp)"],["idx","Index 100"]];
+const $=id=>document.getElementById(id);
+const T=s=>Date.parse(s+"T00:00:00Z"), DAY=864e5;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const fmtD=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+let feed={series:{},checked:{}};
+let user={}, db=null, localOnly=false;
+try{localOnly=!!localStorage.getItem("y30local")}catch(e){}
+let st={period:12,mode:"same",rate:5,off:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem("y30ui")||"{}"))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem("y30ui",JSON.stringify(st))}catch(e){}};
+
+function series(k){
+  const u=user[k]||{}, dates=Object.keys(u).sort(), m=new Map();
+  RAW[k].split(" ").forEach((v,i)=>m.set(D[i],{v:parseFloat(v),e:v.endsWith("e")}));
+  const f=feed.series[k]||{}, fd=Object.keys(f).sort();
+  if(fd.length){for(const d of [...m.keys()]) if(d>=fd[0]&&d<=fd[fd.length-1]) m.delete(d);fd.forEach(d=>m.set(d,{v:f[d],e:false}));}
+  /* an imported daily run replaces built-in points inside its range */
+  if(dates.length>20){const a=dates[0],b=dates[dates.length-1];for(const d of [...m.keys()]) if(d>=a&&d<=b) m.delete(d);}
+  dates.forEach(d=>m.set(d,{v:u[d],e:false,u:true}));
+  return [...m].map(([d,o])=>({d,t:T(d),...o})).sort((a,b)=>a.t-b.t);
+}
+function back(t,months){const d=new Date(t),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-months);
+  const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return d.getTime();}
+function at(pts,t){ /* last point on or before t, else first shortly after */
+  let p=null;for(const q of pts){if(q.t<=t)p=q;else break;}
+  if(p&&t-p.t<=15*DAY)return p;
+  return pts.find(q=>q.t>t&&q.t-t<=15*DAY)||null;
+}
+function model(){
+  const all=C.map(([k,n])=>({k,n,pts:series(k)}));
+  const end=Math.max(...all.map(s=>s.pts[s.pts.length-1].t));
+  let start=st.period?back(end,st.period):Math.min(...all.map(s=>s.pts[0].t));
+  const mode=(!st.period&&st.mode!=="level")?"level":st.mode;
+  for(const s of all){
+    s.last=s.pts[s.pts.length-1];
+    s.base=st.period?at(s.pts,start):s.pts[0];
+    s.win=s.base?s.pts.filter(p=>p.t>=s.base.t):[];
+    s.f=v=>mode==="level"?v:mode==="same"?st.rate+(v-s.base.v):mode==="bp"?(v-s.base.v)*100:v/s.base.v*100;
+  }
+  return {all,end,start,mode};
+}
+const fmt=(v,mode)=>mode==="bp"?(v>0?"+":"")+v.toFixed(0)+" bp":mode==="idx"?v.toFixed(1):v.toFixed(2)+"%";
+function el(tag,a,parent,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e;}
+function ticks(lo,hi,n){const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);const out=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)out.push(+v.toFixed(6));return out;}
+
+let hi=null;
+function draw(){
+  const M=model(), box=$("chart"), W=Math.max(300,box.clientWidth), wide=W>640, H=wide?500:360;
+  const P={l:46,r:wide?172:12,t:10,b:28};
+  box.querySelector("svg")?.remove();
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Line chart of 30-year yields. Values are also in the table below."});
+  box.prepend(svg);
+  const vis=M.all.filter(s=>!st.off[s.k]&&s.win.length);
+  if(!vis.length){el("text",{x:W/2,y:H/2,"text-anchor":"middle"},svg,"Select a country above to draw it");box.onpointermove=null;return M;}
+  const vals=vis.flatMap(s=>s.win.map(p=>s.f(p.v)));
+  let lo=Math.min(...vals),top=Math.max(...vals);const pad=(top-lo||1)*.07;lo-=pad;top+=pad;
+  const x0=Math.min(...vis.map(s=>s.win[0].t)), x1=M.end===x0?x0+DAY:M.end;
+  const X=t=>P.l+(t-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(top-v)/(top-lo)*(H-P.t-P.b);
+  for(const v of ticks(lo,top,6)){el("line",{x1:P.l,x2:W-P.r,y1:Y(v),y2:Y(v),stroke:"var(--line)"},svg);
+    el("text",{x:P.l-6,y:Y(v)+4,"text-anchor":"end"},svg,M.mode==="bp"?String(v):M.mode==="idx"?String(v):v.toFixed(2));}
+  const ref=M.mode==="bp"?0:M.mode==="idx"?100:M.mode==="same"?st.rate:null;
+  if(ref!=null&&ref>=lo&&ref<=top)el("line",{x1:P.l,x2:W-P.r,y1:Y(ref),y2:Y(ref),stroke:"var(--zero)","stroke-width":1.5},svg);
+  const months=(x1-x0)/(30.4*DAY), step=months>96?24:months>30?12:months>14?4:months>7?2:1;
+  if(months<2.2){for(let i=0;i<=4;i++){const t=x0+(x1-x0)*i/4;el("text",{x:X(t),y:H-8,"text-anchor":i===0?"start":i===4?"end":"middle"},svg,new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}));}}
+  else{const d=new Date(x0);let y=d.getUTCFullYear(),m=d.getUTCMonth()+1,lastx=-99;
+    for(let t=Date.UTC(y,m,1);t<=x1;t=Date.UTC(y,++m,1)){const q=new Date(t);if(q.getUTCMonth()%step||(step>12&&q.getUTCFullYear()%2))continue;
+      if(X(t)-lastx<(wide?52:58)||X(t)>W-P.r-16)continue;lastx=X(t);
+      el("line",{x1:X(t),x2:X(t),y1:P.t,y2:H-P.b,stroke:"var(--line)"},svg);
+      el("text",{x:X(t),y:H-8,"text-anchor":"middle"},svg,step>=12?String(q.getUTCFullYear()):q.toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"}));}}
+  for(const s of vis){
+    const g=el("g",{opacity:hi&&hi!==s.k?.15:1},svg),c=`var(--${s.k})`,w=hi===s.k?3.5:2;
+    let solid="",dash="";
+    for(let i=1;i<s.win.length;i++){const a=s.win[i-1],b=s.win[i],seg=`M${X(a.t).toFixed(1)} ${Y(s.f(a.v)).toFixed(1)}L${X(b.t).toFixed(1)} ${Y(s.f(b.v)).toFixed(1)}`;
+      if(a.e||b.e)dash+=seg;else solid+=seg;}
+    el("path",{d:solid,fill:"none",stroke:c,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    el("path",{d:dash,fill:"none",stroke:c,"stroke-width":w,"stroke-dasharray":"5 4"},g);
+    if(s.win.length<40)for(const p of s.win)el("circle",{cx:X(p.t),cy:Y(s.f(p.v)),r:3.2,fill:p.e?"var(--panel)":c,stroke:c,"stroke-width":1.6},g);
+  }
+  if(wide){
+    const L=vis.map(s=>({s,y:Y(s.f(s.last.v))})).sort((a,b)=>a.y-b.y), gap=18;
+    L.forEach((o,i)=>o.ly=Math.max(o.y,i?L[i-1].ly+gap:P.t+6));
+    for(let i=L.length-1;i>=0;i--)L[i].ly=Math.min(L[i].ly,i===L.length-1?H-P.b-4:L[i+1].ly-gap);
+    for(const o of L){const x=W-P.r,g=el("g",{opacity:hi&&hi!==o.s.k?.3:1},svg);
+      el("path",{d:`M${X(o.s.last.t)+4} ${o.y}L${x+10} ${o.ly}`,stroke:`var(--${o.s.k})`,fill:"none"},g);
+      el("rect",{x:x+10,y:o.ly-2,width:8,height:4,fill:`var(--${o.s.k})`},g);
+      el("text",{x:x+22,y:o.ly+4,class:"end"},g,`${o.s.n}: ${fmt(o.s.f(o.s.last.v),M.mode).replace("%","")}`);}
+  }
+  const cross=el("line",{y1:P.t,y2:H-P.b,stroke:"var(--zero)","stroke-dasharray":"2 3",visibility:"hidden"},svg);
+  const times=[...new Set(vis.flatMap(s=>s.win.map(p=>p.t)))].sort((a,b)=>a-b), tip=$("tip");
+  box.onpointermove=box.onpointerdown=ev=>{
+    const r=box.getBoundingClientRect(),px=ev.clientX-r.left,t=x0+(px-P.l)/(W-P.l-P.r)*(x1-x0);
+    const n=times.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);
+    cross.setAttribute("x1",X(n));cross.setAttribute("x2",X(n));cross.setAttribute("visibility","visible");
+    const rows=vis.map(s=>({s,p:s.win.reduce((a,b)=>Math.abs(b.t-n)<Math.abs(a.t-n)?b:a)})).filter(o=>Math.abs(o.p.t-n)<=7*DAY).sort((a,b)=>b.s.f(b.p.v)-a.s.f(a.p.v));
+    tip.replaceChildren();const h=document.createElement("strong");h.textContent=fmtD(n);tip.append(h);
+    for(const {s,p} of rows){const d=document.createElement("div"),i=document.createElement("i"),sp=document.createElement("span"),b=document.createElement("b");
+      i.style.setProperty("--c",`var(--${s.k})`);sp.textContent=s.n;
+      b.textContent=fmt(s.f(p.v),M.mode)+(M.mode!=="level"?` (${p.v.toFixed(2)}%)`:"")+(p.e?" est.":"");d.append(i,sp,b);tip.append(d);}
+    tip.hidden=false;const tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,X(n)+12+tw>W?X(n)-tw-12:X(n)+12)+"px";tip.style.top="8px";
+  };
+  box.onpointerleave=()=>{tip.hidden=true;cross.setAttribute("visibility","hidden")};
+  return M;
+}
+
+function tr(cells,tag="td"){const r=document.createElement("tr");for(const c of cells){const d=document.createElement(tag);if(c instanceof Node)d.append(c);else d.textContent=c;r.append(d);}return r;}
+function name(s){const f=document.createElement("span"),i=document.createElement("i");i.style.setProperty("--c",`var(--${s.k})`);f.append(i,s.n);return f;}
+function seg(id,opts,cur,pick){$(id).replaceChildren(...opts.map(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",v===cur);b.onclick=()=>pick(v);return b;}));}
+
+function render(keepEdit){
+  seg("period",PERIODS.map(([l,m])=>[m,m?l+" ago":l]),st.period,v=>{st.period=v;saveUI();render(true)});
+  const shownMode=st.period?st.mode:"level";
+  seg("mode",st.period?MODES:MODES.slice(0,1),shownMode,v=>{st.mode=v;saveUI();render(true)});
+  $("atctl").hidden=shownMode!=="same";
+  const M=draw();
+  $("asof").textContent=`Latest data ${fmtD(M.end)}. `+feedNote()+(st.period?`Start date ${fmtD(M.start)}.`:"All history.");
+  $("explain").textContent={level:"Actual yields.",same:`Every line starts at ${st.rate.toFixed(2)}% on the start date and then moves by its real change in percentage points.`,bp:"Every line starts at 0. The value is the change since the start date in basis points (100 bp = 1 percentage point).",idx:"Every line starts at 100. This is the relative change, so a low yield such as Switzerland's swings much more."}[M.mode];
+  const missing=M.all.filter(s=>!s.base).map(s=>s.n);
+  if(missing.length)$("explain").textContent+=` No data near the start date for: ${missing.join(", ")}.`;
+  $("legend").replaceChildren(...M.all.map(s=>{const b=document.createElement("button"),i=document.createElement("i");b.type="button";b.className="chip";b.style.setProperty("--c",`var(--${s.k})`);
+    b.append(i,`${s.n} ${s.last.v.toFixed(2)}`);b.setAttribute("aria-pressed",!st.off[s.k]);
+    b.onclick=()=>{st.off[s.k]=!st.off[s.k];hi=null;saveUI();render(true)};
+    b.onpointerenter=e=>{if(e.pointerType==="mouse"&&!st.off[s.k]){hi=s.k;draw()}};b.onpointerleave=()=>{if(hi){hi=null;draw()}};return b;}));
+  const rk=M.all.filter(s=>s.base).sort((a,b)=>(b.last.v-b.base.v)-(a.last.v-a.base.v));
+  $("ranktitle").textContent=st.period?"Change since start date, largest rise first":"Change since first data point";
+  $("rank").replaceChildren(tr(["Country","At start","Latest","Change (bp)","Change (%)"],"th"),...rk.map(s=>{
+    const d=(s.last.v-s.base.v)*100,r=(s.last.v/s.base.v-1)*100,sg=v=>(v>0?"+":"")+v;
+    return tr([name(s),s.base.v.toFixed(2)+(s.base.e?" est.":""),s.last.v.toFixed(2),sg(Math.round(d)),sg(r.toFixed(1))]);}));
+  if(!keepEdit||!$("edit").contains(document.activeElement))editTable(M);
+}
+let extra=[];
+function feedNote(){
+  const auto=C.filter(([k])=>feed.series[k]).map(([k,n])=>`${n} ${fmtD(T(Object.keys(feed.series[k]).sort().pop()))}`);
+  return auto.length?`Updated automatically: ${auto.join(", ")}. Others are manual. `:"No automatic data loaded yet. ";
+}
+function editTable(M){
+  const added=Object.values(user).filter(u=>Object.keys(u).length<=20).flatMap(u=>Object.keys(u)).filter(d=>!D.includes(d));
+  const cols=[...new Set([...D,...added,...extra])].sort();
+  $("edit").replaceChildren(tr(["Country",...cols.map(d=>fmtD(T(d)))],"th"),...M.all.map(s=>tr([name(s),...cols.map(d=>{
+    const i=document.createElement("input"),p=user[s.k]?.[d]!=null?s.pts.find(q=>q.d===d):at(s.pts,T(d));
+    const near=p&&Math.abs(p.t-T(d))<=3*DAY?p:null;
+    i.inputMode="decimal";i.id=`v_${s.k}_${d}`;i.setAttribute("aria-label",`${s.n} ${d}`);
+    if(near){i.value=near.v.toFixed(2);i.className=near.u?"usr":near.e?"est":"";}
+    i.onchange=()=>{const raw=i.value.trim().replace(",",".").replace("%",""),v=Number(raw);
+      const u={...(user[s.k]||{})};
+      if(raw==="")delete u[d];else if(!isFinite(v)||v<-5||v>30){say("Enter a yield between -5 and 30, such as 4.25.");return;}else u[d]=v;
+      user[s.k]=u;persist([s.k]);render();};
+    return i;})])));
+}
+const say=t=>$("msg").textContent=t;
+
+/* storage */
+const pack=u=>Object.keys(u).sort().map(d=>d+":"+u[d]).join(";");
+const unpack=s=>{const o={};String(s||"").split(";").forEach(p=>{const [d,v]=p.split(":");if(/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(+v))o[d]=+v});return o;};
+function local(){try{localStorage.setItem("y30data",JSON.stringify(user))}catch(e){return false}return true;}
+async function persist(keys){
+  const ok=local();
+  if(db){try{for(const k of keys){const u=user[k]||{};if(Object.keys(u).length)await db.doc("series/"+k).set({points:pack(u)});else await db.doc("series/"+k).delete();}say("Saved.");}
+    catch(e){localOnly=true;try{localStorage.setItem("y30local","1")}catch(x){}say(ok?"Saved in this browser only. The shared store did not accept the change.":"Could not save. Export a CSV to keep your data.");}}
+  else say(ok?"Saved in this browser.":"This browser is blocking storage. Export a CSV to keep your data.");
+}
+try{user=JSON.parse(localStorage.getItem("y30data")||"{}")}catch(e){}
+
+/* import */
+const MON="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+function rows(text){
+  const first=text.split(/\r?\n/)[0],sep=first.includes("\t")?"\t":first.split(";").length>first.split(",").length?";":",";
+  const out=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=""}
+    else if(c==="\n"){row.push(cell);out.push(row);row=[];cell=""}else if(c!=="\r")cell+=c;}
+  row.push(cell);out.push(row);return {rows:out.filter(r=>r.some(x=>x.trim())),sep};
+}
+function parseDate(s,dayFirst){
+  s=s.trim();let m,y,mo,d;
+  if(m=s.match(/^(\d{4})-(\d\d?)-(\d\d?)/)){[,y,mo,d]=m;}
+  else if(m=s.match(/^(\d\d?)([./-])(\d\d?)\2(\d{4})$/)){const a=+m[1],b=+m[3];y=m[4];if(m[2]!=="/"||dayFirst){d=a;mo=b}else{mo=a;d=b}}
+  else if(m=s.match(/^([A-Za-z]{3})[a-z]*\.? (\d\d?),? (\d{4})$/)){mo=MON.indexOf(m[1].toLowerCase())+1;d=m[2];y=m[3];}
+  else return null;
+  if(!(mo>=1&&mo<=12&&d>=1&&d<=31))return null;
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+function importText(text){
+  const {rows:R,sep}=rows(text.replace(/^﻿/,""));
+  if(R.length<2){say("The file needs a header row and at least one row of data.");return;}
+  const head=R[0].map(h=>h.trim().toLowerCase()), body=R.slice(1);
+  let di=head.findIndex(h=>/date|datum/.test(h));if(di<0)di=0;
+  const dayFirst=body.some(r=>+((r[di]||"").match(/^(\d\d?)\//)?.[1]||0)>12);
+  const pick=$("which").value,map=[];
+  if(pick){let vi=head.findIndex((h,i)=>i!==di&&/price|close|yield|last|zuletzt|value/.test(h));if(vi<0)vi=head.findIndex((h,i)=>i!==di);map.push([pick,vi]);}
+  else C.forEach(([k,n])=>{const i=head.findIndex(h=>h===n.toLowerCase()||h===k);if(i>=0)map.push([k,i])});
+  if(!map.length){say("No country columns found. Choose the country in the list, then import again.");return;}
+  let count=0;const touched=[];
+  for(const [k,i] of map){const u={...(user[k]||{})};let n=0;
+    for(const r of body){const d=parseDate(r[di]||"",dayFirst);let s=(r[i]||"").trim().replace("%","");if(sep===";")s=s.replace(",",".");
+      if(!d||s===""||!isFinite(+s)||+s<-5||+s>30)continue;u[d]=+s;n++;}
+    if(n){if(pack(u).length>250000){say("That history is too long to store. Trim it to the last 30 years or use weekly data.");return;}user[k]=u;touched.push(k);count+=n;}}
+  if(!count){say("No rows could be read. Check the date and value columns.");return;}
+  render();persist(touched).then(()=>{$("msg").textContent=`Imported ${count} values for ${touched.length} ${touched.length===1?"country":"countries"}. `+$("msg").textContent});
+}
+function csv(){
+  const all=C.map(([k])=>new Map(series(k).map(p=>[p.d,p.v])));
+  const dates=[...new Set(all.flatMap(m=>[...m.keys()]))].sort();
+  return ["Date,"+C.map(c=>c[1]).join(","),...dates.map(d=>d+","+all.map(m=>m.get(d)??"").join(","))].join("\n");
+}
+
+$("which").replaceChildren(new Option("Columns named in file",""),...C.map(([k,n])=>new Option(n,k)));
+$("file").onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value="";};
+$("load").onclick=()=>importText($("paste").value);
+$("baserate").value=st.rate;
+$("baserate").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){st.rate=v;saveUI();render(true)}};
+$("all").onclick=()=>{st.off={};saveUI();render(true)};
+$("none").onclick=()=>{C.forEach(([k])=>st.off[k]=true);saveUI();render(true)};
+$("adddate").onclick=()=>{const d=$("newdate").value;if(!d){say("Pick a date first.");return;}extra.push(d);render();$("v_uk_"+d)?.focus();};
+let dl=null;
+$("export").onclick=async()=>{const data=csv();
+  if(dl){try{await dl.save({filename:"30-year-yields.csv",data});return}catch(e){if(e?.code==="declined")return}}
+  const o=$("out");o.hidden=false;o.value=data;o.select();
+  try{await navigator.clipboard.writeText(data);say("CSV copied. Paste it into a text file or spreadsheet.")}catch(e){say("Copy the CSV text below.")}};
+let arm=0;
+$("reset").onclick=e=>{const b=e.target;
+  if(Date.now()-arm>4000){arm=Date.now();b.textContent="Press again to remove";setTimeout(()=>b.textContent="Remove my changes",4000);return;}
+  arm=0;b.textContent="Remove my changes";const keys=Object.keys(user);user={};extra=[];persist(keys);render();};
+
+let lw=0;new ResizeObserver(()=>{const w=$("chart").clientWidth;if(w!==lw){lw=w;draw()}}).observe($("chart"));
+render();
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{feed=j;render(true)}).catch(()=>{});
+(async()=>{
+  if(!window.claude?.use)return;
+  dl=await window.claude.use("downloads");
+  db=await window.claude.use("db");if(!db)return;
+  db.collection("series").onSnapshot(snap=>{
+    if(localOnly)return;
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    const next={};for(const d of snap.docs)next[d.id]=unpack(d.data().points);
+    if(!snap.docs.length&&snap.metadata?.fromCache!==false)return;
+    user=next;local();render(true);
+  },()=>{});
+})();
+</script>
+</body></html>
