@@ -5,11 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 update.py
       - name: Save new data
         if: always()
@@ -20,3 +21,8 @@ jobs:
             git add data.json
             git diff --cached --quiet || (git commit -m "Update yields" && git push)
           fi
+      - name: Rebuild the website
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
