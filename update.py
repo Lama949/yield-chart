@@ -170,7 +170,7 @@ def sector_spreads():
     bonds = [b for _, bs in files for b in bs]
     result = {}
     for sector, names in SECTORS.items():
-        companies, missing, count = [], [], 0
+        companies, missing, count, detail = [], [], 0, []
         for name in names.split("|"):
             own = [b for b in bonds if re.match(f"(?:{name})", b[0])]
             if not own:
@@ -181,10 +181,13 @@ def sector_spreads():
             companies.append((avg(lambda b: b[1]), avg(lambda b: (b[1] - interp(ust, b[2])) * 100),
                               avg(lambda b: b[2])))
             count += len(own)
+            c = companies[-1]
+            detail.append({"name": min((b[0] for b in own), key=len), "yield": round(c[0], 2),
+                           "spread": round(c[1]), "maturity": round(c[2], 1), "bonds": len(own)})
         if companies:  # every company counts equally
             y, s, m = (sum(c[i] for c in companies) / len(companies) for i in range(3))
             result[sector] = {"yield": round(y, 2), "spread": round(s), "maturity": round(m, 1),
-                              "companies": len(companies), "bonds": count, "missing": missing}
+                              "companies": len(companies), "list": detail, "bonds": count, "missing": missing}
     try:
         with open("sectors.json") as f:
             data = json.load(f)

@@ -346,7 +346,7 @@ const q=id=>document.getElementById(id);
 fetch("sectors.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
   const dates=Object.keys(j.dates).sort(),last=dates[dates.length-1],now=j.dates[last];
   const prev=j.dates[dates[dates.length-2]]||{},names=Object.keys(now).sort((a,b)=>now[b].spread-now[a].spread);
-  const max=Math.max(...names.map(n=>Math.abs(now[n].spread)),1);let sel=names[0];
+  const max=Math.max(...names.map(n=>Math.abs(now[n].spread)),1);let sel=names[0],open=false;
   q("secasof").textContent=`Holdings as of ${last}. Widest spread first. Choose a sector to see its history.`;
   function show(){
     q("sectable").innerHTML="<tr><th>Sector</th><th>Spread (bp)</th><th></th><th>Change (bp)</th><th>Yield %</th><th>Maturity (yrs)</th><th>Companies</th></tr>"+
@@ -355,11 +355,14 @@ fetch("sectors.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject())
     const p=dates.filter(d=>j.dates[d][sel]).map(d=>[Date.parse(d),j.dates[d][sel].spread,d]);
     const miss=now[sel].missing.length?` No bonds found for: ${now[sel].missing.join(", ")}.`:"";
     let h=`<h2 style="margin-top:16px">${sel}</h2><p class="note">${miss}</p>`;
+    const list=[...(now[sel].list||[])].sort((a,b)=>b.yield-a.yield);
+    if(list.length)h+=`<details id="cos"${open?" open":""}><summary>Show each company’s yield</summary><div class="scroll"><table><tr><th>Company</th><th>Yield %</th><th>Spread (bp)</th><th>Maturity (yrs)</th><th>Bonds</th></tr>${list.map(c=>`<tr><td>${c.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</td><td>${c.yield.toFixed(2)}</td><td>${c.spread}</td><td>${c.maturity}</td><td>${c.bonds}</td></tr>`).join("")}</table></div></details>`;
     if(p.length<2)h+=`<p class="sub">The history chart appears after the updater has run on two different dates.</p>`;
     else{const lo=Math.min(...p.map(a=>a[1]))-5,hi=Math.max(...p.map(a=>a[1]))+5,a=p[0],z=p[p.length-1];
       const X=t=>40+(t-a[0])/(z[0]-a[0])*750,Y=v=>10+(hi-v)/(hi-lo)*180;
       h+=`<svg viewBox="0 0 800 220" role="img" aria-label="Spread history in basis points"><line x1="40" x2="790" y1="190" y2="190" stroke="var(--line)"/><text x="0" y="14">${hi}</text><text x="0" y="190">${lo}</text><text x="40" y="212">${a[2]}</text><text x="790" y="212" text-anchor="end">${z[2]}</text><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${p.map(v=>X(v[0])+","+Y(v[1])).join(" ")}"/></svg>`;}
     q("sechist").innerHTML=h;
+    const d=q("cos");if(d)d.ontoggle=()=>{open=d.open;};
   }
   q("sectable").onclick=e=>{const b=e.target.closest("button");if(b){sel=names[b.dataset.i];show();}};
   show();
