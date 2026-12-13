@@ -17,10 +17,10 @@ jobs:
         run: |
           git config user.name "yield-bot"
           git config user.email "actions@users.noreply.github.com"
-          if [ -f data.json ]; then
-            git add data.json
-            git diff --cached --quiet || (git commit -m "Update yields" && git push)
-          fi
+          for f in data.json sectors.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          git diff --cached --quiet || (git commit -m "Update yields" && git push)
       - name: Rebuild the website
         if: always()
         env:
