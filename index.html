@@ -331,6 +331,41 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).th
   },()=>{});
 })();
 </script>
+<div class="wrap" id="sectors">
+<div class="card">
+ <h2>Sector corporate bond spreads over US Treasuries</h2>
+ <p class="sub" id="secasof">Loading sector data.</p>
+ <div class="scroll"><table id="sectable"></table></div>
+ <div id="sechist"></div>
+ <p class="note">Up to seven large companies per sector. Each company’s spread is the face-value-weighted average of its US dollar bonds (1 to 30 years) held by the iShares LQD and HYG funds, minus the Treasury yield at the same maturity. The sector figure is the simple average of the companies. It is not option-adjusted, and sectors with longer bonds are not directly comparable with shorter ones.</p>
+</div>
+</div>
+<script>
+(()=>{
+const q=id=>document.getElementById(id);
+fetch("sectors.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+  const dates=Object.keys(j.dates).sort(),last=dates[dates.length-1],now=j.dates[last];
+  const prev=j.dates[dates[dates.length-2]]||{},names=Object.keys(now).sort((a,b)=>now[b].spread-now[a].spread);
+  const max=Math.max(...names.map(n=>Math.abs(now[n].spread)),1);let sel=names[0];
+  q("secasof").textContent=`Holdings as of ${last}. Widest spread first. Choose a sector to see its history.`;
+  function show(){
+    q("sectable").innerHTML="<tr><th>Sector</th><th>Spread (bp)</th><th></th><th>Change (bp)</th><th>Yield %</th><th>Maturity (yrs)</th><th>Companies</th></tr>"+
+      names.map((n,i)=>{const s=now[n],c=prev[n]?s.spread-prev[n].spread:null;
+      return `<tr><td><button class="btn" data-i="${i}" aria-pressed="${n===sel}" style="${n===sel?"border-color:var(--accent);font-weight:600":""}">${n}</button></td><td>${s.spread}</td><td style="width:30%;min-width:90px;text-align:left"><span style="display:block;height:8px;width:${Math.abs(s.spread)/max*100}%;background:var(--accent)"></span></td><td>${c==null?"–":(c>0?"+":"")+c}</td><td>${s.yield.toFixed(2)}</td><td>${s.maturity}</td><td title="No bonds found: ${s.missing.join(", ")||"none"}">${s.companies} of ${s.companies+s.missing.length}</td></tr>`}).join("");
+    const p=dates.filter(d=>j.dates[d][sel]).map(d=>[Date.parse(d),j.dates[d][sel].spread,d]);
+    const miss=now[sel].missing.length?` No bonds found for: ${now[sel].missing.join(", ")}.`:"";
+    let h=`<h2 style="margin-top:16px">${sel}</h2><p class="note">${miss}</p>`;
+    if(p.length<2)h+=`<p class="sub">The history chart appears after the updater has run on two different dates.</p>`;
+    else{const lo=Math.min(...p.map(a=>a[1]))-5,hi=Math.max(...p.map(a=>a[1]))+5,a=p[0],z=p[p.length-1];
+      const X=t=>40+(t-a[0])/(z[0]-a[0])*750,Y=v=>10+(hi-v)/(hi-lo)*180;
+      h+=`<svg viewBox="0 0 800 220" role="img" aria-label="Spread history in basis points"><line x1="40" x2="790" y1="190" y2="190" stroke="var(--line)"/><text x="0" y="14">${hi}</text><text x="0" y="190">${lo}</text><text x="40" y="212">${a[2]}</text><text x="790" y="212" text-anchor="end">${z[2]}</text><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${p.map(v=>X(v[0])+","+Y(v[1])).join(" ")}"/></svg>`;}
+    q("sechist").innerHTML=h;
+  }
+  q("sectable").onclick=e=>{const b=e.target.closest("button");if(b){sel=names[b.dataset.i];show();}};
+  show();
+}).catch(()=>{q("secasof").textContent="No sector data yet. Run update.py to create sectors.json, then refresh.";});
+})();
+</script>
 <section id="more" style="max-width:1000px;margin:24px auto;padding:0 16px"></section>
 <script>
 (()=>{
