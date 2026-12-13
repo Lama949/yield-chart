@@ -337,7 +337,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).th
  <p class="sub" id="secasof">Loading sector data.</p>
  <div class="scroll"><table id="sectable"></table></div>
  <div id="sechist"></div>
- <p class="note">Up to seven large companies per sector. Each company’s spread is the face-value-weighted average of its US dollar bonds with 3 to 12 years left to maturity held by the iShares LQD and HYG funds, minus the Treasury yield at the same maturity. The sector figure is the simple average of the companies. It is not option-adjusted, and sectors with longer bonds are not directly comparable with shorter ones.</p>
+ <p class="note">Up to seven large companies per sector. Each company’s spread is the face-value-weighted average of its US dollar bonds with 3 to 12 years left to maturity held by the iShares broad corporate bond funds (USIG and USHY, or LQD and HYG if those fail), minus the Treasury yield at the same maturity. The sector figure is the simple average of the companies. It is not option-adjusted, and sectors with longer bonds are not directly comparable with shorter ones.</p>
 </div>
 </div>
 <script>

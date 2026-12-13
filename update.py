@@ -66,7 +66,10 @@ def day(s):
 def uk():
     text = get("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes"
                "&Datefrom=01/Jan/2024&Dateto=now&SeriesCodes=IUDMNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
-    return {day(r[0]): num(r[1]) for r in csv.reader(io.StringIO(text)) if len(r) > 1 and day(r[0])}
+    out = {day(r[0]): num(r[1]) for r in csv.reader(io.StringIO(text)) if len(r) > 1 and day(r[0])}
+    if not out:  # show what the Bank of England sent instead of data
+        raise ValueError("no values found, reply starts: " + " ".join(text[:200].split()))
+    return out
 
 def au():
     out, col = {}, None
@@ -95,8 +98,10 @@ def ecb(country):
 # Bond yields come from the daily holdings files of two iShares corporate bond ETFs
 # (LQD = investment grade, HYG = high yield). Spread = bond yield minus the US Treasury
 # yield interpolated at the same remaining maturity, in basis points.
-HOLDINGS = ["https://www.ishares.com/us/products/239566/x/latest-holdings.csv",
-            "https://www.ishares.com/us/products/239565/x/latest-holdings.csv"]
+# Each pair is (broad fund, smaller fallback): investment grade USIG / LQD, high yield USHY / HYG.
+# The broad funds include many smaller bond issues.
+ISHARES = "https://www.ishares.com/us/products/{}/x/latest-holdings.csv"
+HOLDINGS = [(239460, 239566), (291299, 239565)]
 
 # Issuer name patterns, matched at the start of the bond's name. Company lists are a manual
 # snapshot: check them against each fund's current holdings and edit here.
@@ -146,6 +151,13 @@ def holdings(url):
         raise ValueError("no bonds read from " + url)
     return asof, bonds
 
+def first_working(ids):
+    try:
+        return holdings(ISHARES.format(ids[0]))
+    except Exception as e:
+        print("fund", ids[0], "failed, using", ids[1], "-", e)
+        return holdings(ISHARES.format(ids[1]))
+
 def curve(asof):
     """US Treasury par curve on the last day at or before asof."""
     y = asof[:4]
@@ -166,7 +178,7 @@ def interp(points, x):
     return points[-1][1]
 
 def sector_spreads():
-    files = [holdings(u) for u in HOLDINGS]
+    files = [first_working(ids) for ids in HOLDINGS]
     asof = files[0][0]
     ust = curve(asof)
     bonds = [b for _, bs in files for b in bs]
