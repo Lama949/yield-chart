@@ -116,6 +116,8 @@ SECTORS = {
  "Home construction (ITB)": "D ?R HORTON|LENNAR|PULTE|NVR|TOLL BRO|LOWE|SHERWIN",
  "Retail (XRT)": "AMAZON|WALMART|COSTCO|TJX|O.?REILLY|CARVANA|TARGET CORP",
 }
+# Only bonds with this many years left to maturity are used, so sectors are comparable.
+MIN_YEARS, MAX_YEARS = 3, 12
 TENORS = [(1, "1 Yr"), (2, "2 Yr"), (3, "3 Yr"), (5, "5 Yr"), (7, "7 Yr"),
           (10, "10 Yr"), (20, "20 Yr"), (30, "30 Yr")]
 
@@ -138,7 +140,7 @@ def holdings(url):
         except (ValueError, KeyError):
             continue
         years = (mat - dt.date.fromisoformat(asof)).days / 365.25
-        if b.get("Asset Class") == "Fixed Income" and 0 < y < 25 and par > 0 and 1 <= years <= 30.5:
+        if b.get("Asset Class") == "Fixed Income" and 0 < y < 25 and par > 0 and MIN_YEARS <= years <= MAX_YEARS:
             bonds.append((b["Name"].upper(), y, years, par))
     if not bonds:
         raise ValueError("no bonds read from " + url)
